@@ -38,31 +38,38 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
 
 
 # Modificación de un usuario existente
+# Modificación de un usuario existente
 @router.put("/{id}", response_model=UserResponse)
 def update_user(id: int, user: UserCreate, db: Session = Depends(get_db)):
 
-    user = db.query(User).filter(User.id == id).first()
+    db_user = db.query(User).filter(User.id == id).first()
 
-    if not user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado.")
+    if not db_user:
+        raise HTTPException(
+            status_code=404,
+            detail="Usuario no encontrado."
+        )
 
     existing_user = (
-        db.query(User).filter(User.email == user.email, User.id != id).first()
+        db.query(User)
+        .filter(User.email == user.email, User.id != id)
+        .first()
     )
 
     if existing_user:
         raise HTTPException(
-            status_code=400, detail="El correo electrónico ya está registrado."
+            status_code=400,
+            detail="El correo electrónico ya está registrado."
         )
 
-    user.name = user.name
-    user.email = user.email
-    user.password = hash_password(user.password)
+    db_user.name = user.name
+    db_user.email = user.email
+    db_user.password = hash_password(user.password)
 
     db.commit()
-    db.refresh(user)
+    db.refresh(db_user)
 
-    return user
+    return db_user
 
 
 # Baja de un usuario existente
