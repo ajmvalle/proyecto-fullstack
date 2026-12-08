@@ -9,9 +9,7 @@ from app.security import hash_password
 from app.dependencies import get_current_user
 
 router = APIRouter(
-    prefix="/users",
-    tags=["Usuarios"],
-    dependencies=[Depends(get_current_user)]
+    prefix="/users", tags=["Usuarios"], dependencies=[Depends(get_current_user)]
 )
 
 
@@ -45,21 +43,15 @@ def update_user(id: int, user: UserCreate, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.id == id).first()
 
     if not db_user:
-        raise HTTPException(
-            status_code=404,
-            detail="Usuario no encontrado."
-        )
+        raise HTTPException(status_code=404, detail="Usuario no encontrado.")
 
     existing_user = (
-        db.query(User)
-        .filter(User.email == user.email, User.id != id)
-        .first()
+        db.query(User).filter(User.email == user.email, User.id != id).first()
     )
 
     if existing_user:
         raise HTTPException(
-            status_code=400,
-            detail="El correo electrónico ya está registrado."
+            status_code=400, detail="El correo electrónico ya está registrado."
         )
 
     db_user.name = user.name
@@ -94,18 +86,6 @@ def get_users(db: Session = Depends(get_db)):
     return db.query(User).all()
 
 
-# Consulta de un usuario por ID
-@router.get("/{id}", response_model=UserResponse)
-def get_user(id: int, db: Session = Depends(get_db)):
-
-    user = db.query(User).filter(User.id == id).first()
-
-    if not user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado.")
-
-    return user
-
-
 # Búsqueda de usuarios por nombre o correo electrónico
 @router.get("/search", response_model=list[UserResponse])
 def search_users(q: str, db: Session = Depends(get_db)):
@@ -117,3 +97,15 @@ def search_users(q: str, db: Session = Depends(get_db)):
     )
 
     return users
+
+
+# Consulta de un usuario por ID
+@router.get("/{id}", response_model=UserResponse)
+def get_user(id: int, db: Session = Depends(get_db)):
+
+    user = db.query(User).filter(User.id == id).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado.")
+
+    return user
