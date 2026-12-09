@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
@@ -12,7 +13,9 @@ import DashboardLayout from "./layouts/DashboardLayout";
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+      {/* Rutas públicas */}
+      <Route path="/" element={<Landing />} />
 
       {/* Rutas para invitados */}
       <Route element={<GuestRoute />}>
@@ -22,14 +25,17 @@ function App() {
       {/* Rutas protegidas */}
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
+
           <Route path="/dashboard" element={<Dashboard />} />
 
           <Route path="/users" element={<Users />} />
+
         </Route>
       </Route>
 
       {/* Rutas inexistentes */}
       <Route path="*" element={<Navigate to="/" replace />} />
+
     </Routes>
   );
 }
